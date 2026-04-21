@@ -17,6 +17,7 @@ DROP TABLE IF EXISTS users;
 -- ============================================================
 -- TABLE 1: USERS
 -- ============================================================
+-- UNIQUE on email also creates the lookup index used by login/auth flows.
 CREATE TABLE users (
   user_id       INT AUTO_INCREMENT PRIMARY KEY,
   name          VARCHAR(100)  NOT NULL,
@@ -43,6 +44,7 @@ CREATE TABLE trains (
 -- ============================================================
 -- TABLE 3: STATIONS
 -- ============================================================
+-- UNIQUE on station_code also creates the lookup index used by search flows.
 CREATE TABLE stations (
   station_id   INT AUTO_INCREMENT PRIMARY KEY,
   station_name VARCHAR(100) NOT NULL,
@@ -54,6 +56,7 @@ CREATE TABLE stations (
 -- ============================================================
 -- TABLE 4: ROUTES (one row per station stop per train)
 -- ============================================================
+-- uq_train_stop already provides the composite lookup index for train route ordering.
 CREATE TABLE routes (
   route_id              INT AUTO_INCREMENT PRIMARY KEY,
   train_id              INT          NOT NULL,
@@ -99,6 +102,7 @@ CREATE TABLE bookings (
   FOREIGN KEY (train_id)          REFERENCES trains(train_id),
   FOREIGN KEY (source_station_id) REFERENCES stations(station_id),
   FOREIGN KEY (dest_station_id)   REFERENCES stations(station_id),
+  INDEX idx_bookings_user_date (user_id, booking_date),
   INDEX idx_booking_seat_lookup (train_id, journey_date, status)
 );
 
